@@ -14,6 +14,7 @@ namespace Sakemottekoi.MainGame
 
         protected async override UniTask InternalUse(Actor source)
         {
+            ObjectiveUI.Instance.ShowObjective("スピリタスを混ぜる酒を選べ！！").Forget();
             var glass = await AlcoholSelectionManager.Instance.StartPhaseAsync(destroyCancellationToken);
             glass.SetDrunkenness(DrunkennessLevel.VeryHigh);
         }

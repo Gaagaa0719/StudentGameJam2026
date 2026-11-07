@@ -13,6 +13,7 @@ namespace Sakemottekoi.MainGame
 
         protected override async UniTask InternalUse(Actor source)
         {
+            ObjectiveUI.Instance.ShowObjective("酔い度を調べる酒を選べ！！").Forget();
             var glass = await AlcoholSelectionManager.Instance.StartPhaseAsync(destroyCancellationToken);
             Debug.Log($"選択したグラスの酔いレベルは{glass.Level}です。");
         }

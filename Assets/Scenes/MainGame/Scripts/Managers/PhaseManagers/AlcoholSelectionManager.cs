@@ -9,7 +9,6 @@ namespace Sakemottekoi.MainGame
 
         protected override void OnPhaseStart()
         {
-            ObjectiveUI.Instance.ShowObjective("酒を選べ！！").Forget();
             AlcoholGlass.OnClicked += SelectGlass;
             selectedGlass = null;
         }

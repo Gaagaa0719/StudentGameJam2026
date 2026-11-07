@@ -100,6 +100,7 @@ namespace Sakemottekoi.MainGame
 
                     ChangePhase(GamePhase.AlcholSelection);
                     // アルコールが選ばれるのを待つ。
+                    ObjectiveUI.Instance.ShowObjective("相手に飲ませる酒を選べ！！").Forget();
                     var enemyDrink = await AlcoholSelectionManager.Instance.StartPhaseAsync(token); // 敵に飲ませるグラス
                     var playerDrink = Enemy.SelectGlass(); // プレイヤーが飲むグラス
 
