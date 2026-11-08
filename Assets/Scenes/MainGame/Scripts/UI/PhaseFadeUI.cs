@@ -24,8 +24,8 @@ namespace Sakemottekoi.MainGame
 
         private void HandlePhaseChange(GamePhase currentPhase)
         {
-            if (currentPhase == TargetPhase) FadeInAsync().Forget();
-            else FadeOutAsync().Forget();
+            if (currentPhase == TargetPhase) FadeInAsync(destroyCancellationToken).Forget();
+            else FadeOutAsync(destroyCancellationToken).Forget();
         }
     }
 }

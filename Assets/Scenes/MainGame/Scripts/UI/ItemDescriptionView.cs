@@ -32,12 +32,12 @@ namespace Sakemottekoi.MainGame
         {
             ItemNameText.text = item.DisplayName;
             ItemDescriptionText.text = item.SimpleDescription;
-            FadeInAsync().Forget();
+            FadeInAsync(destroyCancellationToken).Forget();
         }
 
         private void HideDescription(Item _)
         {
-            FadeOutAsync().Forget();
+            FadeOutAsync(destroyCancellationToken).Forget();
         }
 
         protected override void OnAfterFadeOut()

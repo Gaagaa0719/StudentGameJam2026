@@ -36,7 +36,7 @@ namespace Sakemottekoi.MainGame
             itemDescription.text = item.Description;
 
             // 表示処理
-            await FadeInAsync();
+            await FadeInAsync(destroyCancellationToken);
             return await pending.Task;
         }
 
@@ -47,7 +47,7 @@ namespace Sakemottekoi.MainGame
             var completion = pending;
             pending = null;
 
-            FadeOutAsync().Forget();
+            FadeOutAsync(destroyCancellationToken).Forget();
             completion.TrySetResult(result);
         }
     }

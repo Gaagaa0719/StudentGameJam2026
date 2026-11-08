@@ -26,12 +26,11 @@ namespace Sakemottekoi.MainGame
         public static ObjectiveUI Instance;
 
         private TextMeshProUGUI textComp;
-        private CancellationToken token;
+        private CancellationTokenSource cts;
 
         protected override void Awake()
         {
             base.Awake();
-            token = destroyCancellationToken;
 
             if (Instance == null)
                 Instance = this;
@@ -53,11 +52,25 @@ namespace Sakemottekoi.MainGame
 
         public async UniTask ShowObjective(string text, ObjectiveFadeOption option)
         {
-            await FadeOutAsync(option.fadeOutTime);
-            textComp.text = text;
-            await FadeInAsync(option.fadeInTime);
-            await UniTask.Delay(TimeSpan.FromSeconds(option.stayTime), cancellationToken: token);
-            await FadeOutAsync(option.fadeOutTime);
+            cts?.Cancel();
+
+            var objectiveCts = new CancellationTokenSource();
+            cts = objectiveCts;
+
+            try
+            {
+                await FadeOutAsync(objectiveCts.Token, option.fadeOutTime);
+                textComp.text = text;
+                await FadeInAsync(objectiveCts.Token, option.fadeInTime);
+                await UniTask.Delay(TimeSpan.FromSeconds(option.stayTime), cancellationToken: objectiveCts.Token);
+                await FadeOutAsync(objectiveCts.Token, option.fadeOutTime);
+            }
+            finally
+            {
+                objectiveCts.Dispose();
+                if (cts == objectiveCts)
+                    cts = null;
+            }
         }
     }
 }

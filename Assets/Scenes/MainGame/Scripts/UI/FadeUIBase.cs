@@ -28,7 +28,7 @@ namespace Sakemottekoi.MainGame
             cts?.Cancel();
         }
 
-        public async UniTask FadeInAsync(float fadeTime = -1)
+        public async UniTask FadeInAsync(CancellationToken token, float fadeTime = -1)
         {
             if(group == null) return;
             // 既に完全に表示されているか、またはフェード中なら何もしない
@@ -37,8 +37,10 @@ namespace Sakemottekoi.MainGame
 
             // キャンセルトークン初期化
             cts?.Cancel();
-            var fadeCts = new CancellationTokenSource();
-            cts = fadeCts;
+            using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(
+                    token,
+                    destroyCancellationToken);
+            cts = linkedCts;
 
             OnBeforeFadeIn();
 
@@ -54,18 +56,15 @@ namespace Sakemottekoi.MainGame
                 {
                     timer += Time.deltaTime;
                     group.alpha = Mathf.Lerp(startAlpha, 1f, timer / fadeTime);
-                    bool canceled = await UniTask
-                            .NextFrame(cancellationToken: fadeCts.Token)
-                            .SuppressCancellationThrow();
-                    if (canceled) return;
+                    await UniTask.NextFrame(cancellationToken: linkedCts.Token);
                 }
                 group.alpha = 1f;
                 group.blocksRaycasts = true;
             }
             finally
             {
-                fadeCts.Dispose();
-                if (cts == fadeCts)
+                linkedCts.Dispose();
+                if (cts == linkedCts)
                 {
                     cts = null;
                     targetAlpha = -1f;
@@ -75,7 +74,7 @@ namespace Sakemottekoi.MainGame
             OnAfterFadeIn();
         }
 
-        public async UniTask FadeOutAsync(float fadeTime = -1)
+        public async UniTask FadeOutAsync(CancellationToken token, float fadeTime = -1)
         {
             if (group == null) return;
             // 既に完全に非表示か、またはフェード中なら何もしない
@@ -84,8 +83,10 @@ namespace Sakemottekoi.MainGame
 
             // トークン初期化
             cts?.Cancel();
-            var fadeCts = new CancellationTokenSource();
-            cts = fadeCts;
+            using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(
+                    token,
+                    destroyCancellationToken);
+            cts = linkedCts;
 
             OnBeforeFadeOut();
             targetAlpha = 0f;
@@ -102,17 +103,14 @@ namespace Sakemottekoi.MainGame
                 {
                     timer += Time.deltaTime;
                     group.alpha = Mathf.Lerp(startAlpha, 0f, timer / fadeTime);
-                    bool canceled = await UniTask
-                            .NextFrame(cancellationToken: fadeCts.Token)
-                            .SuppressCancellationThrow();
-                    if (canceled) return;
+                    await UniTask.NextFrame(cancellationToken: linkedCts.Token);
                 }
                 group.alpha = 0f;
             }
             finally
             {
-                fadeCts.Dispose();
-                if(cts == fadeCts)
+                linkedCts.Dispose();
+                if(cts == linkedCts)
                 {
                     cts = null;
                     targetAlpha = -1f;
