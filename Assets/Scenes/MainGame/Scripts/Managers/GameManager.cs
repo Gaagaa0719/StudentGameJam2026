@@ -122,6 +122,19 @@ namespace Sakemottekoi.MainGame
             }
         }
 
+        public void EndGame(ResultType result)
+        {
+            ResultSceneData data = new ResultSceneData()
+            {
+                ResultType = result,
+                CharacterName = "こんにちわ",
+                Rank = ResultRank.S,
+                WinBackgroundImage = Enemy.GetComponent<SpriteRenderer>().sprite
+            };
+
+            ResultSceneLoader.Load(data);
+        }
+
         private void ChangePhase(GamePhase newPhase)
         {
             CurrentPhase = newPhase;

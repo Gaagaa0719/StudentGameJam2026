@@ -1,5 +1,6 @@
 ﻿using Cysharp.Threading.Tasks;
 using DG.Tweening;
+using Game.Result;
 using System.Threading;
 using UnityEngine;
 
@@ -24,10 +25,24 @@ namespace Sakemottekoi.MainGame
             await PlayDrinkAnimation(transform, token);
 
             // 酒を飲む処理
-            player.Drink(glass);
+            bool isOver = player.Drink(glass);
 
             // 少し待機
             await UniTask.WaitForSeconds(0.2f, cancellationToken: token);
+
+            // ミニゲームの発生確率
+            float probDoMinigame = player.Drunkenness / player.MaxDrunkenness;
+            if (probDoMinigame < Random.value) return;
+
+            MiniGame game = MiniGameManager.Instance.GetRandomOne();
+            bool result = await game.StartGameAsync(player.Drunkenness);
+            if (result) return;
+
+            // ミニゲームに失敗した、かつもう限界の場合
+            if (isOver)
+            {
+                GameManager.Instance.EndGame(ResultType.Lose);
+            }
         }
 
         private async UniTask PlayDrinkAnimation(Transform glassTrans, CancellationToken token)
