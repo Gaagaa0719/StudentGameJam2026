@@ -15,25 +15,31 @@ namespace Sakemottekoi.MainGame
 
         public override async UniTask ExecuteAsync(CancellationToken token, BattleContext context)
         {
+            Player player = GameManager.Instance.Player;
             AlcoholGlass glass = context.playerDrink;
             if (glass == null) return;
             Transform transform = glass.transform;
-            
+
+            // 酒を飲むアニメーションを再生
+            await PlayDrinkAnimation(transform, token);
+
+            // 酒を飲む処理
+            player.Drink(glass);
+
+            // 少し待機
+            await UniTask.WaitForSeconds(0.2f, cancellationToken: token);
+        }
+
+        private async UniTask PlayDrinkAnimation(Transform glassTrans, CancellationToken token)
+        {
             // カメラの目の前まで移動
-            await transform.DOMove(new Vector3(0f, 0.4f, -9f), 1f).ToUniTask(cancellationToken: token);
+            await glassTrans.DOMove(new Vector3(0f, 0.4f, -9f), 1f).ToUniTask(cancellationToken: token);
 
             // 少し待機
             await UniTask.WaitForSeconds(0.2f, cancellationToken: token);
 
             // 飲むアニメーション
-            await transform.DORotateQuaternion(Quaternion.Euler(-30f, 0f, 0f), 0.5f).ToUniTask(cancellationToken: token);
-
-            // 少し待機
-            await UniTask.WaitForSeconds(0.2f, cancellationToken: token);
-
-            // 使用済みマーク
-            glass.Consume();
-            GameManager.Instance.Player.AddDrunkenness(glass.Amount);
+            await glassTrans.DORotateQuaternion(Quaternion.Euler(-30f, 0f, 0f), 0.5f).ToUniTask(cancellationToken: token);
 
             // 少し待機
             await UniTask.WaitForSeconds(0.2f, cancellationToken: token);
