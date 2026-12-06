@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 public class JankenManager : MiniGame
 {
@@ -76,8 +77,6 @@ public class JankenManager : MiniGame
         // ジャンケン開始処理を呼び出す
         StartCoroutine(StartJanken());
     }
-
-
 
 
 
@@ -161,6 +160,13 @@ public class JankenManager : MiniGame
         }
 
 
+        // マウスが接続されていない場合は処理しない
+        if (Mouse.current == null)
+        {
+            return;
+        }
+
+
 
         // 敵の手が表示されてから何秒経過したか計算する
         float elapsedTime = Time.time - showTime;
@@ -176,16 +182,47 @@ public class JankenManager : MiniGame
         }
 
 
-    }
 
-    public override void OnPrimary()
-    {
-        //右クリックを読み取る
-        if (canClick == false)
+        // 左クリックされた場合
+        if (Mouse.current.leftButton.wasPressedThisFrame)
         {
+            // 左クリックはグー
+            SelectHand(0);
+
+            return;
+        }
+
+
+        // 中クリックされた場合
+        if (Mouse.current.middleButton.wasPressedThisFrame)
+        {
+            // 中クリックはチョキ
+            SelectHand(1);
+
+            return;
+        }
+
+
+        // 右クリックされた場合
+        if (Mouse.current.rightButton.wasPressedThisFrame)
+        {
+            // 右クリックはパー
+            SelectHand(2);
+
             return;
         }
     }
+
+
+
+    // MiniGameで必要な関数
+    public override void OnPrimary()
+    {
+        // 今回はUpdateでクリックを読み取るため
+        // ここでは処理を行わない
+    }
+
+
 
     // プレイヤーが選んだ手を処理する関数
     private void SelectHand(int playerHand)
